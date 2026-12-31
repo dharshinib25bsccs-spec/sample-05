@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [5b838e8] - 2026-12-31 15:36:38 IST
+
+- **Progression**: `193c195` --> `f844ff6` --> `5b838e8`
+- **Old Commit Hash**: `193c195`
+- **New Commit Hash**: `5b838e8`
+- **Timestamp (IST)**: `2026-12-31 15:36:38 IST`
+- **Commit Message**: `Documentation & github README`
+
+### Progression Summary
+Rewrote `README.md` with a clear overview of **InternHunt**, a career-specific internship discovery platform.
+Documented key features: smart discovery & multi-filtering, one-tap apply & duplicate prevention, application tracker dashboard, verified intern reviews, and student profile & skill matching.
+Added local setup instructions (`flutter pub get`, `flutter analyze`, `flutter run`) and a complete project folder structure tree.
+Tracked the updated keylogger log `setup/keylogger/Windows/logs/2026-12-31__15-00-00.log`.
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__15-00-00.log` gained 3 new lines from this session window.
+The commit changes match the user's request to update `README.md` with the InternHunt overview, key features, local setup instructions, and project folder structure.
+The commit builder was invoked with commit message `Documentation & github README`.
+No unrelated edits were included in this commit.
+
+---
+
 ## [193c195] - 2026-12-31 15:32:03 IST
 
 - **Progression**: `0de3058` --> `0b794d6` --> `193c195`
