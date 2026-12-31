@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [bfbdec1] - 2026-12-31 13:10:17 IST
+
+- **Progression**: `2381506` --> `2292593` --> `bfbdec1`
+- **Old Commit Hash**: `2381506`
+- **New Commit Hash**: `bfbdec1`
+- **Timestamp (IST)**: `2026-12-31 13:10:17 IST`
+- **Commit Message**: `Multi-filter sidebar/drawer`
+
+### Progression Summary
+Added `Source-Code/lib/widgets/filter_panel.dart` implementing `InternshipFilterPanel`, `InternshipFilters`, and `DurationBucket` (`1–3`, `3–6`, `6+` months).
+Included multi-select skill chips, organization type chips, location dropdown, duration chips, minimum stipend range slider, active filter badge, and **Clear all**.
+Updated `Source-Code/lib/screens/discover_screen.dart` to show the panel as a `280px` left sidebar on desktop and a collapsible bottom sheet drawer on mobile/tablet.
+Synced the hero section's quick organization type chips with the filter state and tracked the updated keylogger log.
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__13-00-16.log` gained 3 new lines from this session window.
+The commit changes match the user's request for a desktop sidebar / mobile collapsible filter drawer across skills, organization type, location, duration, and stipend.
+The commit builder was invoked with commit message `Multi-filter sidebar/drawer`.
+No unrelated edits were included in this commit.
+
+---
+
 ## [2381506] - 2026-12-31 13:01:22 IST
 
 - **Progression**: `3f7d634` --> `0d62da8` --> `2381506`
