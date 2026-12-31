@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'providers/app_state.dart';
 import 'screens/discover_screen.dart';
+import 'screens/reviews_screen.dart';
 import 'theme/app_theme.dart';
 import 'widgets/app_shell.dart';
 
@@ -42,9 +43,11 @@ class _RainWaterAppState extends State<RainWaterApp> {
         home: AppShell(
           selectedRoute: _selectedRoute,
           onRouteSelected: (route) => setState(() => _selectedRoute = route),
-          child: _selectedRoute == AppRoute.discover
-              ? const DiscoverScreen()
-              : _RoutePlaceholderView(route: _selectedRoute),
+          child: switch (_selectedRoute) {
+            AppRoute.discover => const DiscoverScreen(),
+            AppRoute.reviews => const ReviewsScreen(),
+            _ => _RoutePlaceholderView(route: _selectedRoute),
+          },
         ),
       ),
     );
