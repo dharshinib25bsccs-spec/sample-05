@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [df6c516] - 2026-12-31 12:11:40 IST
+
+- **Progression**: `df5e13a` --> `5387cce` --> `df6c516`
+- **Old Commit Hash**: `df5e13a`
+- **New Commit Hash**: `df6c516`
+- **Timestamp (IST)**: `2026-12-31 12:11:40 IST`
+- **Commit Message**: `navigation shell & layout`
+
+### Progression Summary
+Added `Source-Code/lib/widgets/app_shell.dart` implementing the responsive InternHunt layout shell with a top navigation bar, mobile drawer, and clean footer.
+Configured the `AppRoute` enum for Discover, Applications, Reviews, and Profile with active route highlighting using the emerald/teal accent palette.
+Updated `Source-Code/lib/app.dart` to use `AppShell`, set the app title to `InternHunt`, and wire route switching across placeholder pages.
+Updated `Source-Code/test/widget_test.dart` to verify the new navigation labels and tracked the latest keylogger log files.
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__12-06-11.log` is newly created and empty (0 bytes) for this session window.
+The prior log, `setup/keylogger/Windows/logs/2026-12-31__11-50-12.log`, gained 6 additional lines from earlier VS Code activity.
+No new typed prompt for the InternHunt shell was flushed to the latest log file yet.
+Staged changes match the requested responsive navigation shell, footer, and active route highlighting update.
+
+---
+
 ## [df5e13a] - 2026-12-31 11:56:16 IST
 
 - **Progression**: `072135f` --> `df5e13a`
