@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [3f7d634] - 2026-12-31 12:54:22 IST
+
+- **Progression**: `c8b120f` --> `a1ba1f7` --> `3f7d634`
+- **Old Commit Hash**: `c8b120f`
+- **New Commit Hash**: `3f7d634`
+- **Timestamp (IST)**: `2026-12-31 12:54:22 IST`
+- **Commit Message**: `internship listing card component`
+
+### Progression Summary
+Added reusable `Source-Code/lib/widgets/internship_card.dart` displaying organization name, verified icon, color-coded type badge (`Company` / `Startup` / `NGO`), and role title.
+Included metadata for location (with `Remote`/`Hybrid`/`On-site`), duration, stipend, top 3 skill tags (with `+N more` indicator), bookmark toggle, and Quick View button.
+Updated `Source-Code/lib/screens/discover_screen.dart` to use `InternshipCard` and added a Quick View modal bottom sheet with full details and One-Tap Apply.
+Tracked the updated keylogger log `setup/keylogger/Windows/logs/2026-12-31__12-06-11.log`.
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__12-06-11.log` gained 3 new lines capturing the prompt for a reusable internship card component.
+It records requesting organization name, type badge, role title, location, duration, stipend, top 3 skill tags, bookmark toggle, and Quick View button.
+It also logs running `git add .` and invoking the commit builder with commit message `internship listing card component`.
+The recorded activity directly matches the new `InternshipCard` widget and `discover_screen.dart` update in this commit.
+
+---
+
 ## [c8b120f] - 2026-12-31 12:38:48 IST
 
 - **Progression**: `3e23ddb` --> `7d5c781` --> `c8b120f`
