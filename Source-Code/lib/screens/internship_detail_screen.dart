@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/intern_hunt_models.dart';
 import '../providers/app_state.dart';
 import '../theme/app_theme.dart';
+import '../widgets/skill_match_badge.dart';
 
 /// Dedicated detail page for an individual internship listing.
 ///
@@ -88,6 +89,7 @@ class InternshipDetailScreen extends StatelessWidget {
                               label: Text(internship.orgType.label),
                               visualDensity: VisualDensity.compact,
                             ),
+                            SkillMatchBadge(requiredSkills: internship.skills),
                           ],
                         ),
                         const SizedBox(height: 8),

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/intern_hunt_models.dart';
 import '../theme/app_theme.dart';
+import 'skill_match_badge.dart';
 
 /// Reusable internship card component for InternHunt listings.
 ///
@@ -65,6 +66,7 @@ class InternshipCard extends StatelessWidget {
                               color: AppTheme.accentEmerald,
                             ),
                           _OrgTypeBadge(orgType: internship.orgType),
+                          SkillMatchBadge(requiredSkills: internship.skills),
                         ],
                       ),
                       const SizedBox(height: 6),
