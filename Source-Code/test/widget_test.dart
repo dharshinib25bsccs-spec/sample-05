@@ -3,11 +3,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rainwater_calculator/app.dart';
 
 void main() {
-  testWidgets('App shell renders navigation', (tester) async {
+  testWidgets('App shell renders InternHunt navigation', (tester) async {
     await tester.pumpWidget(const RainWaterApp());
-    expect(find.text('RainWater'), findsOneWidget);
-    expect(find.text('Calculate'), findsOneWidget);
-    expect(find.text('History'), findsOneWidget);
-    expect(find.text('Guide'), findsOneWidget);
+    expect(find.text('Discover'), findsWidgets);
+    expect(find.text('Applications'), findsWidgets);
+    expect(find.text('Reviews'), findsWidgets);
+    expect(find.text('Profile'), findsWidgets);
   });
 }

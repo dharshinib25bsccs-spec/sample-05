@@ -1,10 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'screens/calculator_screen.dart';
-import 'screens/dashboard_screen.dart';
-import 'screens/guide_screen.dart';
-import 'screens/history_screen.dart';
 import 'theme/app_theme.dart';
+import 'widgets/app_shell.dart';
 
 class RainWaterApp extends StatefulWidget {
   const RainWaterApp({super.key});
@@ -15,33 +12,53 @@ class RainWaterApp extends StatefulWidget {
 
 class _RainWaterAppState extends State<RainWaterApp> {
   final ThemeMode _themeMode = ThemeMode.system;
-  int _selectedIndex = 0;
+  AppRoute _selectedRoute = AppRoute.discover;
 
   @override
   Widget build(BuildContext context) {
-    final destinations = <Widget>[
-      DashboardScreen(onCalculate: () => setState(() => _selectedIndex = 1)),
-      const CalculatorScreen(),
-      const HistoryScreen(),
-      const GuideScreen(),
-    ];
-
     return MaterialApp(
-      title: 'RainWater Calculator',
+      title: 'InternHunt',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: _themeMode,
-      home: Scaffold(
-        body: IndexedStack(index: _selectedIndex, children: destinations),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: _selectedIndex,
-          onDestinationSelected: (index) => setState(() => _selectedIndex = index),
-          destinations: const [
-            NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Home'),
-            NavigationDestination(icon: Icon(Icons.calculate_outlined), selectedIcon: Icon(Icons.calculate), label: 'Calculate'),
-            NavigationDestination(icon: Icon(Icons.history_outlined), selectedIcon: Icon(Icons.history), label: 'History'),
-            NavigationDestination(icon: Icon(Icons.menu_book_outlined), selectedIcon: Icon(Icons.menu_book), label: 'Guide'),
+      home: AppShell(
+        selectedRoute: _selectedRoute,
+        onRouteSelected: (route) => setState(() => _selectedRoute = route),
+        child: _RoutePlaceholderView(route: _selectedRoute),
+      ),
+    );
+  }
+}
+
+class _RoutePlaceholderView extends StatelessWidget {
+  const _RoutePlaceholderView({required this.route});
+
+  final AppRoute route;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(28),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(route.activeIcon, color: colorScheme.secondary, size: 26),
+                const SizedBox(width: 10),
+                Text(route.label, style: textTheme.headlineMedium),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Text(
+              'You are viewing the ${route.label} page in InternHunt.',
+              style: textTheme.bodyLarge,
+            ),
           ],
         ),
       ),
