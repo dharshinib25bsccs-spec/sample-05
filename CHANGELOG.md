@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [676d966] - 2026-12-31 15:17:03 IST
+
+- **Progression**: `c4b4000` --> `db7f306` --> `676d966`
+- **Old Commit Hash**: `c4b4000`
+- **New Commit Hash**: `676d966`
+- **Timestamp (IST)**: `2026-12-31 15:17:03 IST`
+- **Commit Message**: `Applied state & duplicate prevention`
+
+### Progression Summary
+Updated `Source-Code/lib/providers/app_state.dart` to guard `submitOneTapApplication(...)` against duplicate submissions when an active application already exists.
+Updated `Source-Code/lib/screens/internship_detail_screen.dart` so submitted internships show a disabled **Applied** state and a **View Snapshot** button.
+Added the **Submitted Application Snapshot** dialog displaying status, applied date, last updated date, applicant profile summary, and submission notes.
+Tracked the updated keylogger log `setup/keylogger/Windows/logs/2026-12-31__15-00-00.log`.
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__15-00-00.log` gained 3 new lines from this session window.
+The commit changes match the user's request for disabled applied state, duplicate prevention, and viewing the submitted snapshot from the detail page.
+The commit builder was invoked with commit message `Applied state & duplicate prevention`.
+No unrelated edits were included in this commit.
+
+---
+
 ## [c4b4000] - 2026-12-31 15:12:49 IST
 
 - **Progression**: `d2a412e` --> `b7f910c` --> `c4b4000`
