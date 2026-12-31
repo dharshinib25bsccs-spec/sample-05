@@ -154,11 +154,15 @@ class AppState extends ChangeNotifier {
 
     if (existingIndex >= 0) {
       final existing = _applications[existingIndex];
+      // Prevent duplicate submissions once already applied.
+      if (existing.status != ApplicationStatus.saved) {
+        return;
+      }
       _applications[existingIndex] = InternshipApplication(
         id: existing.id,
         internshipId: internshipId,
         status: ApplicationStatus.applied,
-        appliedDate: existing.appliedDate,
+        appliedDate: today,
         lastUpdated: today,
         notes: notes ?? existing.notes,
       );

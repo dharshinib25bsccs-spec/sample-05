@@ -22,7 +22,8 @@ class InternshipDetailScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final appState = AppStateScope.of(context);
     final isSaved = appState.isSaved(internship.id);
-    final hasApplied = appState.hasApplied(internship.id);
+    final application = appState.applicationFor(internship.id);
+    final hasApplied = application != null && application.status != ApplicationStatus.saved;
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
 
@@ -134,6 +135,16 @@ class InternshipDetailScreen extends StatelessWidget {
                               ),
                               label: Text(hasApplied ? 'Applied' : 'One-Tap Apply'),
                             ),
+                            if (hasApplied)
+                              OutlinedButton.icon(
+                                onPressed: () => _showApplicationSnapshot(
+                                  context,
+                                  application,
+                                  appState.profile,
+                                ),
+                                icon: const Icon(Icons.receipt_long_outlined, size: 18),
+                                label: const Text('View Snapshot'),
+                              ),
                             OutlinedButton.icon(
                               onPressed: () => appState.toggleSaved(internship.id),
                               icon: Icon(
@@ -325,6 +336,82 @@ class InternshipDetailScreen extends StatelessWidget {
       if (item.workMode == WorkMode.remote) 'Flexible remote hours',
       if (item.orgType != OrganizationType.ngo) 'Pre-placement offer opportunity',
     ];
+  }
+
+  void _showApplicationSnapshot(
+    BuildContext context,
+    InternshipApplication application,
+    StudentProfile profile,
+  ) {
+    final textTheme = Theme.of(context).textTheme;
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Submitted Application Snapshot'),
+        content: SizedBox(
+          width: 440,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('${internship.title} · ${internship.organization}',
+                  style: textTheme.titleMedium),
+              const SizedBox(height: 12),
+              _SnapshotRow(label: 'Status', value: application.status.label),
+              _SnapshotRow(label: 'Applied Date', value: application.appliedDate),
+              _SnapshotRow(label: 'Last Updated', value: application.lastUpdated),
+              const Divider(height: 20),
+              _SnapshotRow(label: 'Applicant', value: profile.fullName),
+              _SnapshotRow(label: 'Email', value: profile.email),
+              _SnapshotRow(label: 'College', value: profile.college),
+              _SnapshotRow(
+                label: 'Degree',
+                value: '${profile.degree} (${profile.graduationYear})',
+              ),
+              if (application.notes != null && application.notes!.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Text('Notes', style: textTheme.labelMedium),
+                const SizedBox(height: 2),
+                Text(application.notes!, style: textTheme.bodyMedium),
+              ],
+            ],
+          ),
+        ),
+        actions: [
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Close'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SnapshotRow extends StatelessWidget {
+  const _SnapshotRow({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 110,
+            child: Text(label, style: textTheme.labelMedium),
+          ),
+          Expanded(
+            child: Text(value, style: textTheme.bodyMedium),
+          ),
+        ],
+      ),
+    );
   }
 }
 
