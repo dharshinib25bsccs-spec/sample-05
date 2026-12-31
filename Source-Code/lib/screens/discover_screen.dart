@@ -9,6 +9,7 @@ import '../utils/one_tap_apply.dart';
 import '../utils/url_sync.dart';
 import '../widgets/filter_panel.dart';
 import '../widgets/internship_card.dart';
+import '../widgets/skeleton_loader.dart';
 import 'internship_detail_screen.dart';
 
 enum _OrgFilter {
@@ -282,7 +283,9 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
           ),
         ],
         const SizedBox(height: 12),
-        if (filtered.isEmpty)
+        if (!appState.isLoaded)
+          const InternshipSkeletonGrid(count: 3)
+        else if (filtered.isEmpty)
           Card(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
