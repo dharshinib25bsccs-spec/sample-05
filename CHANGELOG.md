@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [3a1d6db] - 2026-12-31 13:21:09 IST
+
+- **Progression**: `2b87fcb` --> `7796681` --> `3a1d6db`
+- **Old Commit Hash**: `2b87fcb`
+- **New Commit Hash**: `3a1d6db`
+- **Timestamp (IST)**: `2026-12-31 13:21:09 IST`
+- **Commit Message**: `Real time search & URL sync`
+
+### Progression Summary
+Added `Source-Code/lib/utils/url_sync.dart` to parse and serialize active search queries, filters, and sort order (`q`, `type`, `loc`, `dur`, `stipend`, `skills`, `sort`) via URL query parameters.
+Updated `Source-Code/lib/screens/discover_screen.dart` with a 250ms debounced search `Timer` and instant clear handling.
+Expanded search matching across internship titles, organizations, descriptions, and required skills.
+Restored initial Discover page search/filter/sort state from `UrlSync.readInitial()` and tracked the updated keylogger log.
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__13-00-16.log` gained 3 new lines from this session window.
+The commit changes match the user's request for real-time debounced search across titles, descriptions, and skills plus URL query parameter sync.
+The commit builder was invoked with commit message `Real time search & URL sync`.
+No unrelated edits were included in this commit.
+
+---
+
 ## [2b87fcb] - 2026-12-31 13:16:06 IST
 
 - **Progression**: `bfbdec1` --> `f8a826e` --> `2b87fcb`
