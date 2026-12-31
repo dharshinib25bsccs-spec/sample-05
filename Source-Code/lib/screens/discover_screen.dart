@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/intern_hunt_models.dart';
 import '../providers/app_state.dart';
 import '../theme/app_theme.dart';
+import '../utils/one_tap_apply.dart';
 import '../utils/url_sync.dart';
 import '../widgets/filter_panel.dart';
 import '../widgets/internship_card.dart';
@@ -339,17 +340,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                           hasApplied: appState.hasApplied(internship.id),
                           onToggleSaved: () => appState.toggleSaved(internship.id),
                           onQuickView: () => _showQuickView(context, internship, appState),
-                          onApply: () {
-                            appState.submitOneTapApplication(internship.id);
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  'Applied to ${internship.title} at ${internship.organization}',
-                                ),
-                                behavior: SnackBarBehavior.floating,
-                              ),
-                            );
-                          },
+                          onApply: () => handleOneTapApply(context, internship),
                         ),
                       ),
                     )

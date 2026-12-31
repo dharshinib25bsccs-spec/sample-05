@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/intern_hunt_models.dart';
 import '../providers/app_state.dart';
 import '../theme/app_theme.dart';
+import '../utils/one_tap_apply.dart';
 import '../widgets/skill_match_badge.dart';
 
 /// Dedicated detail page for an individual internship listing.
@@ -125,17 +126,7 @@ class InternshipDetailScreen extends StatelessWidget {
                             FilledButton.icon(
                               onPressed: hasApplied
                                   ? null
-                                  : () {
-                                      appState.submitOneTapApplication(internship.id);
-                                      ScaffoldMessenger.of(context).showSnackBar(
-                                        SnackBar(
-                                          content: Text(
-                                            'Applied to ${internship.title} at ${internship.organization}',
-                                          ),
-                                          behavior: SnackBarBehavior.floating,
-                                        ),
-                                      );
-                                    },
+                                  : () => handleOneTapApply(context, internship),
                               icon: Icon(
                                 hasApplied
                                     ? Icons.check_circle_outline
