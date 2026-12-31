@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [0eb0d84] - 2026-12-31 14:51:31 IST
+
+- **Progression**: `eb4c4ff` --> `1ed555a` --> `0eb0d84`
+- **Old Commit Hash**: `eb4c4ff`
+- **New Commit Hash**: `0eb0d84`
+- **Timestamp (IST)**: `2026-12-31 14:51:31 IST`
+- **Commit Message**: `Helpful votes & review sorting`
+
+### Progression Summary
+Updated `Source-Code/lib/screens/reviews_screen.dart` to add interactive **Helpful** upvote buttons with live counts to every intern review card.
+Added a `_ReviewSortOption` dropdown supporting **Most recent**, **Highest rated**, and **Most helpful**.
+Highlighted upvoted buttons with the emerald/teal accent palette and dynamically reordered reviews when sorting changes.
+Tracked the updated keylogger log `setup/keylogger/Windows/logs/2026-12-31__14-20-34.log`.
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__14-20-34.log` gained 1 new line from this session window.
+The commit changes match the user's request for Helpful upvote buttons and a sort dropdown for `Most recent`, `Highest rated`, and `Most helpful`.
+The commit builder was invoked with commit message `Helpful votes & review sorting`.
+No unrelated edits were included in this commit.
+
+---
+
 ## [eb4c4ff] - 2026-12-31 14:47:40 IST
 
 - **Progression**: `b552711` --> `ad6d885` --> `eb4c4ff`
