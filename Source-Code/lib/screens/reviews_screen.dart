@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/intern_hunt_models.dart';
 import '../providers/app_state.dart';
 import '../theme/app_theme.dart';
+import '../widgets/share_experience_modal.dart';
 
 enum _ReviewOrgFilter {
   all('All', null),
@@ -67,15 +68,29 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
+                Wrap(
+                  spacing: 12,
+                  runSpacing: 8,
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    const Icon(
-                      Icons.verified_user_rounded,
-                      size: 24,
-                      color: AppTheme.accentEmerald,
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.verified_user_rounded,
+                          size: 24,
+                          color: AppTheme.accentEmerald,
+                        ),
+                        const SizedBox(width: 10),
+                        Text('Verified Intern Reviews', style: textTheme.headlineMedium),
+                      ],
                     ),
-                    const SizedBox(width: 10),
-                    Text('Verified Intern Reviews', style: textTheme.headlineMedium),
+                    FilledButton.icon(
+                      onPressed: () => showShareExperienceModal(context),
+                      icon: const Icon(Icons.rate_review_outlined, size: 18),
+                      label: const Text('Share Your Experience'),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 6),

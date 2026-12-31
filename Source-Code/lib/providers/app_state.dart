@@ -23,13 +23,14 @@ class AppState extends ChangeNotifier {
   List<InternshipApplication> _applications = List<InternshipApplication>.from(
     MockData.applications,
   );
+  List<InternReview> _reviews = List<InternReview>.from(MockData.reviews);
   bool _isLoaded = false;
 
   StudentProfile get profile => _profile;
   Set<String> get savedInternshipIds => Set.unmodifiable(_savedInternshipIds);
   List<InternshipApplication> get applications => List.unmodifiable(_applications);
   List<Internship> get internships => MockData.internships;
-  List<InternReview> get reviews => MockData.reviews;
+  List<InternReview> get reviews => List.unmodifiable(_reviews);
   bool get isLoaded => _isLoaded;
 
   List<Internship> get savedInternships => internships
@@ -201,6 +202,12 @@ class AppState extends ChangeNotifier {
 
     notifyListeners();
     await _persistApplications();
+  }
+
+  /// Prepends a newly submitted intern review to state immediately.
+  void addReview(InternReview review) {
+    _reviews.insert(0, review);
+    notifyListeners();
   }
 
   /// Resets local storage back to initial mock data.
