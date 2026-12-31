@@ -1,167 +1,91 @@
-# <App Name>
+# InternHunt
 
-> **Chest No:** `<Chest Number>`  
-> **Platform:** Android (Flutter)  
-> **Latest Release:** `v1.0.0` — `apk/<AppName>.apk`  
-> **Status:** `<Completed / Prototype / In Progress>`
-
----
-
-## Description
-
-<!-- Write a clear, engaging 6–8 line description covering:
-  1. What the app is and the real-world problem it solves.
-  2. Who the target users are.
-  3. Core workflows (what a user can actually do end-to-end).
-  4. What makes the experience smooth, safe, or practical.
-  5. Whether it runs offline/locally or connects to a backend.
-  6. The overall design approach (e.g., accessible Material 3 UI). -->
-
-`<Line 1: Introduce the app and the problem it addresses.>`
-`<Line 2: Explain who the primary users are and how they benefit.>`
-`<Line 3: Describe the core end-to-end workflow.>`
-`<Line 4: Highlight key capabilities such as search, filtering, tracking, or alerts.>`
-`<Line 5: Explain data storage/persistence and offline support.>`
-`<Line 6: Mention the UI/UX design focus (accessibility, clarity, light/dark mode).>`
-`<Line 7: Note privacy, validation, or safety safeguards included.>`
-`<Line 8: Summarize the current scope (e.g., local demo vs. live multi-user backend).>`
-
----
-
-## Outcome
-
-<!-- Summarize the concrete results achieved by this application in 3–5 lines or bullets. -->
-
-- **User Impact:** `<How the app simplifies, speeds up, or improves the target task.>`
-- **Functional Deliverable:** `<Fully working Flutter prototype with X screens, local persistence, and release APK.>`
-- **Quality & Reliability:** `<Verified with flutter analyze, unit/widget tests, and device/emulator testing.>`
-
----
-
-## Technology Used
-
-| Category | Technology / Tool |
-|---|---|
-| **Framework & Language** | Flutter, Dart |
-| **UI & Design** | Material 3 (`ThemeData`, light/dark themes, responsive layout) |
-| **State Management** | `<e.g., Provider / Riverpod / ChangeNotifier>` |
-| **Local Storage / DB** | `<e.g., SQLite (sqflite) / SharedPreferences / Hive>` |
-| **Media & Device APIs** | `<e.g., image_picker, path_provider, notifications, location>` |
-| **Testing & Quality** | `flutter_test`, `flutter analyze` |
-| **Version Control** | Git, GitHub (`commit-progression-changelog-builder` workflow) |
+**InternHunt** is a career-specific internship discovery platform built with Flutter. It helps students discover verified internships across **Companies**, **Startups**, and **NGOs**, compare their skills against role requirements, read verified past-intern reviews, apply in one tap, and track every application from a single dashboard.
 
 ---
 
 ## Key Features
 
-- **<Feature 1 Name>:** `<1–2 line explanation of what it does and why it matters.>`
-- **<Feature 2 Name>:** `<1–2 line explanation.>`
-- **<Feature 3 Name>:** `<1–2 line explanation.>`
-- **<Feature 4 Name>:** `<1–2 line explanation.>`
-- **<Feature 5 Name>:** `<1–2 line explanation.>`
-- **<Feature 6 Name>:** `<1–2 line explanation.>`
+- **Smart Discovery & Multi-Filtering**
+  - Responsive **1 / 2 / 3-column** internship grid with live debounced search across titles, organizations, descriptions, and skills.
+  - Desktop sidebar / mobile collapsible drawer to filter by **organization type**, **location**, **duration** (`1–3`, `3–6`, `6+` months), **minimum stipend**, and **multi-select skill tags**.
+  - Sorting controls (**Newest**, **Highest stipend**, **Shortest duration**), removable active filter chips, and URL query parameter sync (`q`, `type`, `loc`, `dur`, `stipend`, `skills`, `sort`).
+- **One-Tap Apply & Duplicate Prevention**
+  - Checks whether the student's profile is complete before applying and prompts them to finish it if needed.
+  - Immediately submits applications using saved profile data, shows a confirmation toast, disables duplicate submissions, and lets students inspect the **Submitted Application Snapshot** on the detail page.
+- **Application Tracker Dashboard**
+  - Dynamic summary metric cards: **Total Applied**, **In Review**, **Shortlisted**, and **Offers Received**.
+  - Switchable **Table** list view and **Status Pipeline** view grouped by stage: **Applied**, **Under Review**, **Interview**, **Offer**, and **Rejected**.
+- **Verified Intern Reviews**
+  - Dedicated Reviews page searchable by role or organization and filterable by org type.
+  - Verified intern badges, 5-star ratings, pros/cons highlights, **Helpful** upvote buttons, sorting (**Most recent**, **Highest rated**, **Most helpful**), and an interactive **Share Your Experience** submission modal.
+- **Student Profile & Skill Matching**
+  - Save profile details once (name, email, university, major, graduation year, bio, portfolio/GitHub, LinkedIn, resume link) with local persistence via `SharedPreferences`.
+  - Interactive **Skills Tag Manager** with a live **Profile Strength** completion meter and **Skill Match** badges (`X/Y skill match`) on every card and detail view.
 
 ---
 
-## Screenshots
-
-<!-- Replace or add screenshots saved inside assets/screenshots/ -->
-
-| App Shell | `<Screen 2>` | `<Screen 3>` |
-| :---: | :---: | :---: |
-| ![App Shell](assets/screenshots/01-app-shell.png) | `<!-- assets/screenshots/02-...png -->` | `<!-- assets/screenshots/03-...png -->` |
-
----
-
-## App Icon (Optional)
-
-To set a custom Android app icon:
-1. Upload a square PNG image to `assets/icon.png` (recommended `1024×1024`).
-2. Run inside `Source-Code/`:
-   ```bash
-   flutter pub get
-   dart run flutter_launcher_icons
-   ```
-3. Rebuild the app/APK.
-
-> **No image?** Just leave it — if `assets/icon.png` isn't added, the default Flutter icon stays as-is and nothing breaks.
-
----
-
-## Latest Release & APK
-
-- **Version:** `v1.0.0`
-- **Build Command:** `flutter build apk --release`
-- **APK File:** [`apk/`](apk/) → `apk/<AppName>.apk`
-- **Changelog Entry:** See the top section of [CHANGELOG.md](CHANGELOG.md) for the latest release notes and commit progression.
-
----
-
-## Project Structure
-
-```text
-.
-├── Source-Code/        # Flutter application (lib/, android/, web/, test/, pubspec.yaml)
-├── apk/                # Compiled release APK build output
-├── assets/
-│   └── screenshots/    # App screenshots embedded in README & documentation
-├── .agents/            # Commit progression changelog builder skill
-├── setup/              # Setup scripts (setup.ps1, setup.sh) & workflow instructions
-├── CHANGELOG.md        # Two-commit progression log & release history
-└── README.md           # Project overview & latest release documentation
-```
-
----
-
-## Getting Started (How to Run)
+## Local Setup Instructions
 
 ### Prerequisites
-- Flutter SDK (latest stable)
-- Android Studio / Android SDK & JDK (for Android builds)
-- Git
+- [Flutter SDK](https://docs.flutter.dev/get-started/install) (`^3.14.3` or compatible)
+- Chrome (for web) or an Android emulator / device
 
-### Run Locally
+### Steps
 ```bash
-# 1. Clone the repository
-git clone <your-repo-url>
-cd <repo-folder>
-
-# 2. Install Flutter dependencies
+# 1. Navigate to the Flutter app directory
 cd Source-Code
+
+# 2. Install dependencies
 flutter pub get
 
-# 3. Run the app
+# 3. Run static analysis
+flutter analyze
+
+# 4. Run the app (web or mobile)
+flutter run -d chrome
+# or
 flutter run
 ```
 
-### Build Release APK
-```bash
-cd Source-Code
-flutter build apk --release
+---
+
+## Project Folder Structure
+
+```text
+sample-05/
+├── README.md
+├── CHANGELOG.md
+├── assets/
+└── Source-Code/
+    ├── pubspec.yaml
+    ├── lib/
+    │   ├── main.dart
+    │   ├── app.dart
+    │   ├── theme/
+    │   │   └── app_theme.dart              # Deep navy/slate & emerald/teal theme
+    │   ├── models/
+    │   │   └── intern_hunt_models.dart     # Internship, Profile, Application, Review schemas
+    │   ├── data/
+    │   │   └── mock_data.dart              # 16 internships, 1 profile, 6 apps, 12 reviews
+    │   ├── providers/
+    │   │   └── app_state.dart              # Centralized state + SharedPreferences persistence
+    │   ├── utils/
+    │   │   ├── one_tap_apply.dart          # Profile check + One-Tap Apply handler
+    │   │   └── url_sync.dart               # URL query parameter read/write helper
+    │   ├── widgets/
+    │   │   ├── app_shell.dart              # Responsive top nav, drawer & footer
+    │   │   ├── internship_card.dart        # Reusable internship listing card
+    │   │   ├── filter_panel.dart           # Multi-filter sidebar/drawer panel
+    │   │   ├── skill_match_badge.dart      # Smart profile vs. role skill match badge
+    │   │   ├── share_experience_modal.dart # Interactive review submission modal
+    │   │   └── skeleton_loader.dart        # Subtle animated skeleton placeholders
+    │   └── screens/
+    │       ├── discover_screen.dart        # Hero, search, filters, sort & grid
+    │       ├── internship_detail_screen.dart # Full details, snapshot & reviews
+    │       ├── applications_screen.dart    # Metrics, Table & Pipeline views
+    │       ├── reviews_screen.dart         # Verified reviews browser, upvotes & sort
+    │       └── profile_screen.dart         # Profile form, skills manager & strength bar
+    └── test/
+        └── widget_test.dart
 ```
-Copy the generated APK from `Source-Code/build/app/outputs/flutter-apk/app-release.apk` into `apk/<AppName>.apk`.
-
----
-
-## Testing & Verification
-
-| Check | Command | Result |
-|---|---|---|
-| Static Analysis | `flutter analyze` | `<PASS / Notes>` |
-| Unit & Widget Tests | `flutter test` | `<PASS / X tests passed>` |
-| Release Build | `flutter build apk --release` | `<PASS / File size>` |
-| Device / Emulator Test | `flutter run` | `<Device model & notes>` |
-
----
-
-## Limitations & Future Scope
-
-- **Current Limitations:** `<e.g., Local demo data only; no live cloud backend or push notifications yet.>`
-- **Future Enhancements:** `<e.g., Cloud sync, authentication, real-time notifications, analytics.>`
-
----
-
-## Changelog
-
-Every milestone is tracked using a two-commit progression workflow.  
-View the full history in [CHANGELOG.md](CHANGELOG.md).
