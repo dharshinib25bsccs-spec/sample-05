@@ -24,6 +24,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
   final _portfolioController = TextEditingController();
   final _linkedInController = TextEditingController();
   final _resumeController = TextEditingController();
+  final _skillController = TextEditingController();
+  List<String> _skills = [];
   bool _initialized = false;
 
   @override
@@ -39,6 +41,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     _bioController.text = profile.bio;
     _portfolioController.text = profile.portfolioUrl ?? '';
     _linkedInController.text = profile.linkedInUrl ?? '';
+    _skills = List<String>.from(profile.skills);
     _initialized = true;
   }
 
@@ -53,7 +56,49 @@ class _ProfileScreenState extends State<ProfileScreen> {
     _portfolioController.dispose();
     _linkedInController.dispose();
     _resumeController.dispose();
+    _skillController.dispose();
     super.dispose();
+  }
+
+  void _addSkill([String? preset]) {
+    final skill = (preset ?? _skillController.text).trim();
+    if (skill.isEmpty) return;
+    if (_skills.any((s) => s.toLowerCase() == skill.toLowerCase())) {
+      _skillController.clear();
+      return;
+    }
+    setState(() {
+      _skills.add(skill);
+      if (preset == null) _skillController.clear();
+    });
+  }
+
+  void _removeSkill(String skill) {
+    setState(() => _skills.remove(skill));
+  }
+
+  double _calculateProfileStrength() {
+    final checks = [
+      _nameController.text.trim().isNotEmpty,
+      _emailController.text.trim().contains('@'),
+      _collegeController.text.trim().isNotEmpty,
+      _degreeController.text.trim().isNotEmpty,
+      _gradYearController.text.trim().isNotEmpty,
+      _bioController.text.trim().isNotEmpty,
+      _portfolioController.text.trim().isNotEmpty,
+      _linkedInController.text.trim().isNotEmpty,
+      _resumeController.text.trim().isNotEmpty,
+      _skills.isNotEmpty,
+    ];
+    final completed = checks.where((done) => done).length;
+    return completed / checks.length;
+  }
+
+  String _strengthLabel(int percent) {
+    if (percent >= 90) return 'All-star profile — ready for one-tap apply!';
+    if (percent >= 70) return 'Strong profile — add a resume link to hit 100%.';
+    if (percent >= 40) return 'Good progress — keep adding your details.';
+    return 'Getting started — fill in your profile details.';
   }
 
   Future<void> _saveProfile() async {
@@ -72,7 +117,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         degree: _degreeController.text.trim(),
         graduationYear: gradYear,
         bio: _bioController.text.trim(),
-        skills: current.skills,
+        skills: List<String>.from(_skills),
         preferredLocations: current.preferredLocations,
         preferredRoles: current.preferredRoles,
         portfolioUrl: _portfolioController.text.trim().isEmpty
@@ -107,40 +152,153 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
 
+    final strength = _calculateProfileStrength();
+    final strengthPercent = (strength * 100).round();
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Header summary card
+        // Header summary card + Profile Strength meter
         Card(
           child: Padding(
             padding: const EdgeInsets.all(24),
-            child: Wrap(
-              spacing: 16,
-              runSpacing: 12,
-              crossAxisAlignment: WrapCrossAlignment.center,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                CircleAvatar(
-                  radius: 30,
-                  backgroundColor: AppTheme.primaryNavy,
-                  child: Text(
-                    _initials(profile.fullName),
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w700,
-                      color: AppTheme.accentTealLight,
-                    ),
-                  ),
-                ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                Wrap(
+                  spacing: 16,
+                  runSpacing: 12,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Text(profile.fullName, style: textTheme.headlineSmall),
-                    const SizedBox(height: 2),
-                    Text(
-                      '${profile.degree} · ${profile.college} (${profile.graduationYear})',
-                      style: textTheme.bodyMedium,
+                    CircleAvatar(
+                      radius: 30,
+                      backgroundColor: AppTheme.primaryNavy,
+                      child: Text(
+                        _initials(profile.fullName),
+                        style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w700,
+                          color: AppTheme.accentTealLight,
+                        ),
+                      ),
+                    ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(profile.fullName, style: textTheme.headlineSmall),
+                        const SizedBox(height: 2),
+                        Text(
+                          '${profile.degree} · ${profile.college} (${profile.graduationYear})',
+                          style: textTheme.bodyMedium,
+                        ),
+                      ],
                     ),
                   ],
+                ),
+                const SizedBox(height: 20),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text('Profile Strength', style: textTheme.titleMedium),
+                    Text(
+                      '$strengthPercent%',
+                      style: textTheme.titleMedium?.copyWith(
+                        color: colorScheme.secondary,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: LinearProgressIndicator(
+                    value: strength,
+                    minHeight: 8,
+                    backgroundColor: colorScheme.surfaceContainerHighest,
+                    color: AppTheme.accentEmerald,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  _strengthLabel(strengthPercent),
+                  style: textTheme.bodyMedium?.copyWith(fontSize: 13),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
+
+        // Interactive Skills Tag Manager
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Skills Tag Manager', style: textTheme.titleLarge),
+                const SizedBox(height: 4),
+                Text(
+                  'Add or remove technical and soft skills to match relevant internships.',
+                  style: textTheme.bodyMedium,
+                ),
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: _skillController,
+                        onSubmitted: (_) => _addSkill(),
+                        decoration: const InputDecoration(
+                          hintText: 'Add a skill (e.g. Python, Leadership)...',
+                          isDense: true,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    FilledButton.icon(
+                      onPressed: _addSkill,
+                      icon: const Icon(Icons.add_rounded, size: 18),
+                      label: const Text('Add'),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: _skills
+                      .map(
+                        (skill) => InputChip(
+                          label: Text(skill),
+                          onDeleted: () => _removeSkill(skill),
+                        ),
+                      )
+                      .toList(),
+                ),
+                const SizedBox(height: 12),
+                Text('Quick add:', style: textTheme.labelMedium),
+                const SizedBox(height: 6),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: const [
+                    'Communication',
+                    'Teamwork',
+                    'Problem Solving',
+                    'Python',
+                    'React',
+                    'UI/UX',
+                  ]
+                      .where((s) => !_skills.contains(s))
+                      .map(
+                        (preset) => ActionChip(
+                          label: Text('+ $preset'),
+                          visualDensity: VisualDensity.compact,
+                          onPressed: () => _addSkill(preset),
+                        ),
+                      )
+                      .toList(),
                 ),
               ],
             ),
