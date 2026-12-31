@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [2b87fcb] - 2026-12-31 13:16:06 IST
+
+- **Progression**: `bfbdec1` --> `f8a826e` --> `2b87fcb`
+- **Old Commit Hash**: `bfbdec1`
+- **New Commit Hash**: `2b87fcb`
+- **Timestamp (IST)**: `2026-12-31 13:16:06 IST`
+- **Commit Message**: `Sorting & Active filter chips`
+
+### Progression Summary
+Updated `Source-Code/lib/screens/discover_screen.dart` to add a `_SortOption` dropdown supporting **Newest**, **Highest stipend**, and **Shortest duration**.
+Added an active filter chips bar above the listing grid displaying removable `InputChip` tags with `'x'` remove buttons for search query, org type, location, duration, minimum stipend, and selected skills.
+Added a **Clear all filters** action right alongside the active chips to reset search and filters in one tap.
+Tracked the updated keylogger log `setup/keylogger/Windows/logs/2026-12-31__13-00-16.log`.
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__13-00-16.log` gained 1 new line from this session window.
+The commit changes match the user's request for sorting controls (`Newest`, `Highest stipend`, `Shortest duration`) and removable active filter chips with a clear-all action.
+The commit builder was invoked with commit message `Sorting & Active filter chips`.
+No unrelated edits were included in this commit.
+
+---
+
 ## [bfbdec1] - 2026-12-31 13:10:17 IST
 
 - **Progression**: `2381506` --> `2292593` --> `bfbdec1`
