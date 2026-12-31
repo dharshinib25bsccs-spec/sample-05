@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [c4b4000] - 2026-12-31 15:12:49 IST
+
+- **Progression**: `d2a412e` --> `b7f910c` --> `c4b4000`
+- **Old Commit Hash**: `d2a412e`
+- **New Commit Hash**: `c4b4000`
+- **Timestamp (IST)**: `2026-12-31 15:12:49 IST`
+- **Commit Message**: `One tap application action`
+
+### Progression Summary
+Added `Source-Code/lib/utils/one_tap_apply.dart` implementing `isProfileReadyForOneTap(profile)` and `handleOneTapApply(context, internship)`.
+If a student's profile is incomplete, displays a dialog prompting them to finish it with a **Finish Profile** button navigating to `ProfileScreen`.
+If complete, submits the application immediately using saved profile data and shows a floating confirmation toast.
+Updated `Source-Code/lib/screens/discover_screen.dart` and `Source-Code/lib/screens/internship_detail_screen.dart` to use `handleOneTapApply`, and tracked the updated keylogger log.
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__15-00-00.log` gained 1 new line from this session window.
+The commit changes match the user's request for the One-Tap Apply button with profile completeness check, redirect prompt, and confirmation toast.
+The commit builder was invoked with commit message `One tap application action`.
+No unrelated edits were included in this commit.
+
+---
+
 ## [d2a412e] - 2026-12-31 15:05:40 IST
 
 - **Progression**: `36f9f41` --> `25fbe08` --> `d2a412e`
