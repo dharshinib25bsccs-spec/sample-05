@@ -5,11 +5,19 @@ import '../providers/app_state.dart';
 import '../theme/app_theme.dart';
 import 'internship_detail_screen.dart';
 
-/// Applications dashboard displaying dynamic summary metric cards
-/// (Total Applied, In Review, Shortlisted, Offers Received) and the
-/// list of submitted internship applications.
-class ApplicationsScreen extends StatelessWidget {
+enum _ApplicationsViewMode { list, pipeline }
+
+/// Applications dashboard displaying dynamic summary metric cards and
+/// switchable Table/List and Status Pipeline views grouped by stage.
+class ApplicationsScreen extends StatefulWidget {
   const ApplicationsScreen({super.key});
+
+  @override
+  State<ApplicationsScreen> createState() => _ApplicationsScreenState();
+}
+
+class _ApplicationsScreenState extends State<ApplicationsScreen> {
+  _ApplicationsViewMode _viewMode = _ApplicationsViewMode.list;
 
   @override
   Widget build(BuildContext context) {
@@ -101,7 +109,34 @@ class ApplicationsScreen extends StatelessWidget {
         ),
         const SizedBox(height: 24),
 
-        Text('Submitted Applications ($totalApplied)', style: textTheme.titleLarge),
+        // Section Header + View Switcher
+        Wrap(
+          spacing: 12,
+          runSpacing: 8,
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text('Submitted Applications ($totalApplied)', style: textTheme.titleLarge),
+            SegmentedButton<_ApplicationsViewMode>(
+              segments: const [
+                ButtonSegment(
+                  value: _ApplicationsViewMode.list,
+                  icon: Icon(Icons.table_rows_outlined, size: 17),
+                  label: Text('Table'),
+                ),
+                ButtonSegment(
+                  value: _ApplicationsViewMode.pipeline,
+                  icon: Icon(Icons.view_kanban_outlined, size: 17),
+                  label: Text('Pipeline'),
+                ),
+              ],
+              selected: {_viewMode},
+              onSelectionChanged: (selection) {
+                setState(() => _viewMode = selection.first);
+              },
+            ),
+          ],
+        ),
         const SizedBox(height: 12),
 
         if (submitted.isEmpty)
@@ -127,49 +162,199 @@ class ApplicationsScreen extends StatelessWidget {
               ),
             ),
           )
+        else if (_viewMode == _ApplicationsViewMode.list)
+          _ApplicationsTableView(
+            applications: submitted,
+            internshipById: internshipById,
+          )
         else
-          ...submitted.map((app) {
+          _ApplicationsPipelineView(
+            applications: submitted,
+            internshipById: internshipById,
+          ),
+      ],
+    );
+  }
+}
+
+class _ApplicationsTableView extends StatelessWidget {
+  const _ApplicationsTableView({
+    required this.applications,
+    required this.internshipById,
+  });
+
+  final List<InternshipApplication> applications;
+  final Map<String, Internship> internshipById;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
+    return Card(
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: DataTable(
+          headingTextStyle: textTheme.labelLarge,
+          columns: const [
+            DataColumn(label: Text('Role')),
+            DataColumn(label: Text('Organization')),
+            DataColumn(label: Text('Applied')),
+            DataColumn(label: Text('Status')),
+            DataColumn(label: Text('Action')),
+          ],
+          rows: applications.map((app) {
             final internship = internshipById[app.internshipId];
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(18),
-                  child: Wrap(
-                    spacing: 12,
-                    runSpacing: 10,
-                    alignment: WrapAlignment.spaceBetween,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            internship?.title ?? 'Internship Role',
-                            style: textTheme.titleMedium,
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            '${internship?.organization ?? 'Organization'} · Applied ${app.appliedDate}',
-                            style: textTheme.bodyMedium?.copyWith(fontSize: 13),
-                          ),
-                          if (app.notes != null && app.notes!.isNotEmpty) ...[
-                            const SizedBox(height: 4),
-                            Text(
-                              app.notes!,
-                              style: textTheme.bodyMedium?.copyWith(fontSize: 12),
-                            ),
-                          ],
-                        ],
+            return DataRow(
+              cells: [
+                DataCell(Text(internship?.title ?? 'Internship Role')),
+                DataCell(Text(internship?.organization ?? 'Organization')),
+                DataCell(Text(app.appliedDate)),
+                DataCell(_StatusPill(status: app.status)),
+                DataCell(
+                  internship == null
+                      ? const SizedBox.shrink()
+                      : TextButton(
+                          onPressed: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => InternshipDetailScreen(
+                                  internship: internship,
+                                ),
+                              ),
+                            );
+                          },
+                          child: const Text('View'),
+                        ),
+                ),
+              ],
+            );
+          }).toList(),
+        ),
+      ),
+    );
+  }
+}
+
+class _ApplicationsPipelineView extends StatelessWidget {
+  const _ApplicationsPipelineView({
+    required this.applications,
+    required this.internshipById,
+  });
+
+  final List<InternshipApplication> applications;
+  final Map<String, Internship> internshipById;
+
+  @override
+  Widget build(BuildContext context) {
+    final stages = [
+      (
+        title: 'Applied',
+        color: const Color(0xFF1D4ED8),
+        items: applications
+            .where((a) => a.status == ApplicationStatus.applied)
+            .toList(),
+      ),
+      (
+        title: 'Under Review',
+        color: const Color(0xFF4338CA),
+        items: applications
+            .where((a) => a.status == ApplicationStatus.underReview)
+            .toList(),
+      ),
+      (
+        title: 'Interview',
+        color: const Color(0xFFD97706),
+        items: applications
+            .where(
+              (a) =>
+                  a.status == ApplicationStatus.shortlisted ||
+                  a.status == ApplicationStatus.interviewing,
+            )
+            .toList(),
+      ),
+      (
+        title: 'Offer',
+        color: AppTheme.verifiedBadgeLight,
+        items: applications
+            .where((a) => a.status == ApplicationStatus.offered)
+            .toList(),
+      ),
+      (
+        title: 'Rejected',
+        color: const Color(0xFFB91C1C),
+        items: applications
+            .where((a) => a.status == ApplicationStatus.rejected)
+            .toList(),
+      ),
+    ];
+
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: stages.map((stage) {
+          return Container(
+            width: 240,
+            margin: const EdgeInsets.only(right: 12),
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.surface,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: Theme.of(context).colorScheme.outline),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      width: 10,
+                      height: 10,
+                      decoration: BoxDecoration(
+                        color: stage.color,
+                        shape: BoxShape.circle,
                       ),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          _StatusPill(status: app.status),
-                          if (internship != null) ...[
-                            const SizedBox(width: 8),
-                            OutlinedButton(
-                              onPressed: () {
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      stage.title,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    const Spacer(),
+                    Text(
+                      '${stage.items.length}',
+                      style: Theme.of(context).textTheme.labelMedium,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                if (stage.items.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    child: Text(
+                      'No applications',
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontSize: 12),
+                      textAlign: TextAlign.center,
+                    ),
+                  )
+                else
+                  ...stage.items.map((app) {
+                    final internship = internshipById[app.internshipId];
+                    return Container(
+                      margin: const EdgeInsets.only(bottom: 10),
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: Theme.of(context)
+                            .colorScheme
+                            .surfaceContainerHighest
+                            .withValues(alpha: 0.6),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: Theme.of(context).colorScheme.outline),
+                      ),
+                      child: InkWell(
+                        onTap: internship == null
+                            ? null
+                            : () {
                                 Navigator.of(context).push(
                                   MaterialPageRoute<void>(
                                     builder: (_) => InternshipDetailScreen(
@@ -178,18 +363,41 @@ class ApplicationsScreen extends StatelessWidget {
                                   ),
                                 );
                               },
-                              child: const Text('View'),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              internship?.title ?? 'Internship Role',
+                              style: Theme.of(context).textTheme.labelLarge,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              internship?.organization ?? 'Organization',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .bodyMedium
+                                  ?.copyWith(fontSize: 12),
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              'Applied ${app.appliedDate}',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .bodyMedium
+                                  ?.copyWith(fontSize: 11),
                             ),
                           ],
-                        ],
+                        ),
                       ),
-                    ],
-                  ),
-                ),
-              ),
-            );
-          }),
-      ],
+                    );
+                  }),
+              ],
+            ),
+          );
+        }).toList(),
+      ),
     );
   }
 }
