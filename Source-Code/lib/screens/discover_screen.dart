@@ -17,6 +17,15 @@ enum _OrgFilter {
   final OrganizationType? orgType;
 }
 
+enum _SortOption {
+  newest('Newest'),
+  highestStipend('Highest stipend'),
+  shortestDuration('Shortest duration');
+
+  const _SortOption(this.label);
+  final String label;
+}
+
 /// Discover page with hero section, keyword search bar, organization type
 /// quick filter chips, and live-filtered verified internship listings.
 class DiscoverScreen extends StatefulWidget {
@@ -30,6 +39,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
   final TextEditingController _searchController = TextEditingController();
   String _query = '';
   InternshipFilters _filters = const InternshipFilters();
+  _SortOption _sortOption = _SortOption.newest;
 
   _OrgFilter get _selectedFilter => switch (_filters.orgType) {
         null => _OrgFilter.all,
@@ -46,13 +56,35 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
 
   List<Internship> _filterInternships(List<Internship> all) {
     final q = _query.trim().toLowerCase();
-    return all.where((item) {
+    final filtered = all.where((item) {
       if (!_filters.matches(item)) return false;
       if (q.isEmpty) return true;
       return item.title.toLowerCase().contains(q) ||
           item.organization.toLowerCase().contains(q) ||
           item.skills.any((s) => s.toLowerCase().contains(q));
-    }).toList(growable: false);
+    }).toList();
+
+    filtered.sort((a, b) {
+      return switch (_sortOption) {
+        _SortOption.newest => b.deadline.compareTo(a.deadline),
+        _SortOption.highestStipend =>
+          _parseNumber(b.stipend).compareTo(_parseNumber(a.stipend)),
+        _SortOption.shortestDuration =>
+          _parseMonths(a.duration).compareTo(_parseMonths(b.duration)),
+      };
+    });
+
+    return filtered;
+  }
+
+  static double _parseNumber(String raw) {
+    final digits = raw.replaceAll(RegExp(r'[^0-9.]'), '');
+    return double.tryParse(digits) ?? 0;
+  }
+
+  static int _parseMonths(String raw) {
+    final match = RegExp(r'\d+').firstMatch(raw);
+    return match != null ? (int.tryParse(match.group(0)!) ?? 99) : 99;
   }
 
   void _resetAll() {
@@ -85,15 +117,20 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
     final resultsSection = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        Wrap(
+          spacing: 12,
+          runSpacing: 8,
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             Text(
               '${filtered.length} ${filtered.length == 1 ? 'internship' : 'internships'} found',
               style: textTheme.titleMedium,
             ),
-            Row(
-              mainAxisSize: MainAxisSize.min,
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 if (!isDesktop)
                   OutlinedButton.icon(
@@ -109,20 +146,98 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                           : 'Filters',
                     ),
                   ),
-                if (_query.isNotEmpty || _filters.hasActiveFilters) ...[
-                  const SizedBox(width: 8),
-                  TextButton(
-                    onPressed: _resetAll,
-                    child: Text(
-                      'Clear filters',
-                      style: TextStyle(color: colorScheme.secondary),
+                SizedBox(
+                  width: 195,
+                  child: DropdownButtonFormField<_SortOption>(
+                    initialValue: _sortOption,
+                    isDense: true,
+                    decoration: const InputDecoration(
+                      prefixIcon: Icon(Icons.sort_rounded, size: 18),
+                      contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                     ),
+                    items: _SortOption.values
+                        .map(
+                          (opt) => DropdownMenuItem(
+                            value: opt,
+                            child: Text(opt.label, style: const TextStyle(fontSize: 13)),
+                          ),
+                        )
+                        .toList(),
+                    onChanged: (value) {
+                      if (value != null) setState(() => _sortOption = value);
+                    },
                   ),
-                ],
+                ),
               ],
             ),
           ],
         ),
+        if (_query.isNotEmpty || _filters.hasActiveFilters) ...[
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              if (_query.isNotEmpty)
+                InputChip(
+                  label: Text('Search: $_query'),
+                  onDeleted: () {
+                    _searchController.clear();
+                    setState(() => _query = '');
+                  },
+                ),
+              if (_filters.orgType != null)
+                InputChip(
+                  label: Text('Type: ${_filters.orgType!.label}'),
+                  onDeleted: () => setState(
+                    () => _filters = _filters.copyWith(clearOrgType: true),
+                  ),
+                ),
+              if (_filters.location != null)
+                InputChip(
+                  label: Text('Location: ${_filters.location!}'),
+                  onDeleted: () => setState(
+                    () => _filters = _filters.copyWith(clearLocation: true),
+                  ),
+                ),
+              if (_filters.duration != DurationBucket.any)
+                InputChip(
+                  label: Text('Duration: ${_filters.duration.label}'),
+                  onDeleted: () => setState(
+                    () => _filters = _filters.copyWith(duration: DurationBucket.any),
+                  ),
+                ),
+              if (_filters.minStipend > 0)
+                InputChip(
+                  label: Text('Stipend: ≥ ₹${_filters.minStipend.toInt()}/mo'),
+                  onDeleted: () => setState(
+                    () => _filters = _filters.copyWith(minStipend: 0),
+                  ),
+                ),
+              ..._filters.selectedSkills.map(
+                (skill) => InputChip(
+                  label: Text(skill),
+                  onDeleted: () {
+                    final next = Set<String>.from(_filters.selectedSkills)
+                      ..remove(skill);
+                    setState(
+                      () => _filters = _filters.copyWith(selectedSkills: next),
+                    );
+                  },
+                ),
+              ),
+              TextButton.icon(
+                onPressed: _resetAll,
+                icon: const Icon(Icons.close_rounded, size: 16),
+                label: const Text('Clear all filters'),
+                style: TextButton.styleFrom(
+                  foregroundColor: colorScheme.secondary,
+                ),
+              ),
+            ],
+          ),
+        ],
         const SizedBox(height: 12),
         if (filtered.isEmpty)
           Card(
