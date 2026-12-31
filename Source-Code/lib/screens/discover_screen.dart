@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/intern_hunt_models.dart';
 import '../providers/app_state.dart';
 import '../theme/app_theme.dart';
+import '../widgets/internship_card.dart';
 
 enum _OrgFilter {
   all('All', null),
@@ -117,11 +118,12 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
           ...filtered.map(
             (internship) => Padding(
               padding: const EdgeInsets.only(bottom: 14),
-              child: _InternshipCard(
+              child: InternshipCard(
                 internship: internship,
                 isSaved: appState.isSaved(internship.id),
                 hasApplied: appState.hasApplied(internship.id),
                 onToggleSaved: () => appState.toggleSaved(internship.id),
+                onQuickView: () => _showQuickView(context, internship, appState),
                 onApply: () {
                   appState.submitOneTapApplication(internship.id);
                   ScaffoldMessenger.of(context).showSnackBar(
@@ -135,6 +137,72 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
             ),
           ),
       ],
+    );
+  }
+
+  void _showQuickView(
+    BuildContext context,
+    Internship internship,
+    AppState appState,
+  ) {
+    final textTheme = Theme.of(context).textTheme;
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (sheetContext) {
+        final hasApplied = appState.hasApplied(internship.id);
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(24, 0, 24, 28),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(internship.title, style: textTheme.headlineSmall),
+              const SizedBox(height: 4),
+              Text(
+                '${internship.organization} · ${internship.orgType.label} · ${internship.location} (${internship.workMode.label})',
+                style: textTheme.bodyMedium,
+              ),
+              const SizedBox(height: 12),
+              Text(internship.description, style: textTheme.bodyLarge),
+              const SizedBox(height: 14),
+              Text('Deadline: ${internship.deadline} · ${internship.duration} · ${internship.stipend}',
+                  style: textTheme.labelLarge),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: internship.skills
+                    .map((s) => Chip(label: Text(s), visualDensity: VisualDensity.compact))
+                    .toList(),
+              ),
+              const SizedBox(height: 20),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed: hasApplied
+                      ? null
+                      : () {
+                          appState.submitOneTapApplication(internship.id);
+                          Navigator.of(sheetContext).pop();
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                'Applied to ${internship.title} at ${internship.organization}',
+                              ),
+                              behavior: SnackBarBehavior.floating,
+                            ),
+                          );
+                        },
+                  icon: Icon(hasApplied ? Icons.check_circle_outline : Icons.bolt_rounded),
+                  label: Text(hasApplied ? 'Already Applied' : 'One-Tap Apply'),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }
