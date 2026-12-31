@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'providers/app_state.dart';
 import 'theme/app_theme.dart';
 import 'widgets/app_shell.dart';
 
@@ -12,20 +13,36 @@ class RainWaterApp extends StatefulWidget {
 
 class _RainWaterAppState extends State<RainWaterApp> {
   final ThemeMode _themeMode = ThemeMode.system;
+  final AppState _appState = AppState();
   AppRoute _selectedRoute = AppRoute.discover;
 
   @override
+  void initState() {
+    super.initState();
+    _appState.load();
+  }
+
+  @override
+  void dispose() {
+    _appState.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'InternHunt',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
-      themeMode: _themeMode,
-      home: AppShell(
-        selectedRoute: _selectedRoute,
-        onRouteSelected: (route) => setState(() => _selectedRoute = route),
-        child: _RoutePlaceholderView(route: _selectedRoute),
+    return AppStateScope(
+      state: _appState,
+      child: MaterialApp(
+        title: 'InternHunt',
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light,
+        darkTheme: AppTheme.dark,
+        themeMode: _themeMode,
+        home: AppShell(
+          selectedRoute: _selectedRoute,
+          onRouteSelected: (route) => setState(() => _selectedRoute = route),
+          child: _RoutePlaceholderView(route: _selectedRoute),
+        ),
       ),
     );
   }
