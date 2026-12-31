@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [0de3058] - 2026-12-31 15:27:54 IST
+
+- **Progression**: `7c6be49` --> `794cb7f` --> `0de3058`
+- **Old Commit Hash**: `7c6be49`
+- **New Commit Hash**: `0de3058`
+- **Timestamp (IST)**: `2026-12-31 15:27:54 IST`
+- **Commit Message**: `status simulation and notes`
+
+### Progression Summary
+Updated `Source-Code/lib/screens/applications_screen.dart` to support toggling between a clean **Table** view and a **Status Pipeline** view.
+Implemented `_ApplicationsTableView` with a horizontally scrollable `DataTable` displaying Role, Organization, Applied Date, Status pill, and View action.
+Implemented `_ApplicationsPipelineView` grouping applications by stage: **Applied**, **Under Review**, **Interview**, **Offer**, and **Rejected**.
+Tracked the updated keylogger log `setup/keylogger/Windows/logs/2026-12-31__15-00-00.log`.
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__15-00-00.log` gained 3 new lines from this session window.
+The commit changes match the user's request for an application tracking view supporting both a table list and a stage-grouped pipeline view.
+The commit builder was invoked with commit message `status simulation and notes`.
+No unrelated edits were included in this commit.
+
+---
+
 ## [7c6be49] - 2026-12-31 15:22:30 IST
 
 - **Progression**: `676d966` --> `ff63b22` --> `7c6be49`
