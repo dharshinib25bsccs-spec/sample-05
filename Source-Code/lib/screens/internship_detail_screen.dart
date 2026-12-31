@@ -300,6 +300,13 @@ class InternshipDetailScreen extends StatelessWidget {
                     ),
                   ),
                 ),
+                const SizedBox(height: 16),
+
+                // Verified Intern Experiences
+                _VerifiedInternExperiencesSection(
+                  reviews: orgReviews,
+                  tenureLabel: internship.duration,
+                ),
               ],
             ),
           ),
@@ -355,6 +362,199 @@ class _InfoPill extends StatelessWidget {
               fontSize: 13,
               fontWeight: FontWeight.w500,
               color: colorScheme.onSurface,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _VerifiedInternExperiencesSection extends StatelessWidget {
+  const _VerifiedInternExperiencesSection({
+    required this.reviews,
+    required this.tenureLabel,
+  });
+
+  final List<InternReview> reviews;
+  final String tenureLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(
+                  Icons.verified_user_rounded,
+                  size: 20,
+                  color: AppTheme.accentEmerald,
+                ),
+                const SizedBox(width: 8),
+                Text('Verified Intern Experiences', style: textTheme.titleLarge),
+              ],
+            ),
+            const SizedBox(height: 14),
+            if (reviews.isEmpty)
+              Text(
+                'No verified intern reviews yet for this organization.',
+                style: textTheme.bodyMedium,
+              )
+            else
+              ...reviews.map(
+                (review) => Container(
+                  margin: const EdgeInsets.only(bottom: 14),
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: colorScheme.outline),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 6,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(review.reviewerName, style: textTheme.titleMedium),
+                          if (review.isVerified)
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 3,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppTheme.verifiedBadgeBgLight,
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(color: const Color(0xFFA7F3D0)),
+                              ),
+                              child: const Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.verified_rounded,
+                                    size: 13,
+                                    color: AppTheme.verifiedBadgeLight,
+                                  ),
+                                  SizedBox(width: 4),
+                                  Text(
+                                    'Verified Intern',
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppTheme.verifiedBadgeLight,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        '${review.role} · Tenure: $tenureLabel · ${review.date}',
+                        style: textTheme.bodyMedium?.copyWith(fontSize: 12),
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          ...List.generate(5, (index) {
+                            final filled = index < review.rating.round();
+                            return Icon(
+                              filled ? Icons.star_rounded : Icons.star_border_rounded,
+                              size: 17,
+                              color: const Color(0xFFF59E0B),
+                            );
+                          }),
+                          const SizedBox(width: 6),
+                          Text(
+                            review.rating.toStringAsFixed(1),
+                            style: textTheme.labelLarge,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Text(review.title, style: textTheme.titleMedium),
+                      const SizedBox(height: 4),
+                      Text(review.comment, style: textTheme.bodyLarge),
+                      const SizedBox(height: 12),
+                      Wrap(
+                        spacing: 16,
+                        runSpacing: 8,
+                        children: [
+                          _ProsConsBox(
+                            title: 'Pros',
+                            text: 'Supportive mentors, real project ownership, and clear feedback loops.',
+                            color: AppTheme.verifiedBadgeLight,
+                            icon: Icons.thumb_up_outlined,
+                          ),
+                          _ProsConsBox(
+                            title: 'Cons',
+                            text: 'Fast-paced sprint cycles can feel busy around release deadlines.',
+                            color: const Color(0xFFB45309),
+                            icon: Icons.thumb_down_outlined,
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ProsConsBox extends StatelessWidget {
+  const _ProsConsBox({
+    required this.title,
+    required this.text,
+    required this.color,
+    required this.icon,
+  });
+
+  final String title;
+  final String text;
+  final Color color;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 360),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 15, color: color),
+          const SizedBox(width: 6),
+          Flexible(
+            child: RichText(
+              text: TextSpan(
+                style: TextStyle(
+                  fontSize: 13,
+                  height: 1.35,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+                children: [
+                  TextSpan(
+                    text: '$title: ',
+                    style: TextStyle(fontWeight: FontWeight.w700, color: color),
+                  ),
+                  TextSpan(text: text),
+                ],
+              ),
             ),
           ),
         ],
