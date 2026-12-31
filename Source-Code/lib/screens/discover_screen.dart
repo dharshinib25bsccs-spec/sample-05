@@ -98,43 +98,84 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
         if (filtered.isEmpty)
           Card(
             child: Padding(
-              padding: const EdgeInsets.all(32),
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
               child: Column(
                 children: [
-                  Icon(Icons.search_off_rounded, size: 40, color: colorScheme.onSurfaceVariant),
-                  const SizedBox(height: 10),
-                  Text('No internships match your search', style: textTheme.titleMedium),
-                  const SizedBox(height: 4),
+                  Container(
+                    width: 56,
+                    height: 56,
+                    decoration: BoxDecoration(
+                      color: colorScheme.surfaceContainerHighest,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.search_off_rounded,
+                      size: 28,
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Text('No internships match your search', style: textTheme.titleLarge),
+                  const SizedBox(height: 6),
                   Text(
-                    'Try a different role, company, skill, or organization filter.',
+                    'Try adjusting your keyword or switching the organization type filter.',
                     style: textTheme.bodyMedium,
                     textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 18),
+                  OutlinedButton.icon(
+                    onPressed: () {
+                      _searchController.clear();
+                      setState(() {
+                        _query = '';
+                        _selectedFilter = _OrgFilter.all;
+                      });
+                    },
+                    icon: const Icon(Icons.refresh_rounded, size: 18),
+                    label: const Text('Reset search & filters'),
                   ),
                 ],
               ),
             ),
           )
         else
-          ...filtered.map(
-            (internship) => Padding(
-              padding: const EdgeInsets.only(bottom: 14),
-              child: InternshipCard(
-                internship: internship,
-                isSaved: appState.isSaved(internship.id),
-                hasApplied: appState.hasApplied(internship.id),
-                onToggleSaved: () => appState.toggleSaved(internship.id),
-                onQuickView: () => _showQuickView(context, internship, appState),
-                onApply: () {
-                  appState.submitOneTapApplication(internship.id);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text('Applied to ${internship.title} at ${internship.organization}'),
-                      behavior: SnackBarBehavior.floating,
-                    ),
-                  );
-                },
-              ),
-            ),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              const spacing = 16.0;
+              final width = constraints.maxWidth;
+              final columns = width >= 1024 ? 3 : (width >= 680 ? 2 : 1);
+              final cardWidth = (width - spacing * (columns - 1)) / columns;
+
+              return Wrap(
+                spacing: spacing,
+                runSpacing: spacing,
+                children: filtered
+                    .map(
+                      (internship) => SizedBox(
+                        width: cardWidth,
+                        child: InternshipCard(
+                          internship: internship,
+                          isSaved: appState.isSaved(internship.id),
+                          hasApplied: appState.hasApplied(internship.id),
+                          onToggleSaved: () => appState.toggleSaved(internship.id),
+                          onQuickView: () => _showQuickView(context, internship, appState),
+                          onApply: () {
+                            appState.submitOneTapApplication(internship.id);
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  'Applied to ${internship.title} at ${internship.organization}',
+                                ),
+                                behavior: SnackBarBehavior.floating,
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    )
+                    .toList(growable: false),
+              );
+            },
           ),
       ],
     );
