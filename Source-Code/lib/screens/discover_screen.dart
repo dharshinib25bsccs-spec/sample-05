@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/intern_hunt_models.dart';
 import '../providers/app_state.dart';
 import '../theme/app_theme.dart';
+import '../widgets/filter_panel.dart';
 import '../widgets/internship_card.dart';
 
 enum _OrgFilter {
@@ -28,7 +29,14 @@ class DiscoverScreen extends StatefulWidget {
 class _DiscoverScreenState extends State<DiscoverScreen> {
   final TextEditingController _searchController = TextEditingController();
   String _query = '';
-  _OrgFilter _selectedFilter = _OrgFilter.all;
+  InternshipFilters _filters = const InternshipFilters();
+
+  _OrgFilter get _selectedFilter => switch (_filters.orgType) {
+        null => _OrgFilter.all,
+        OrganizationType.company => _OrgFilter.companies,
+        OrganizationType.startup => _OrgFilter.startups,
+        OrganizationType.ngo => _OrgFilter.ngos,
+      };
 
   @override
   void dispose() {
@@ -39,9 +47,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
   List<Internship> _filterInternships(List<Internship> all) {
     final q = _query.trim().toLowerCase();
     return all.where((item) {
-      final matchesOrg = _selectedFilter.orgType == null ||
-          item.orgType == _selectedFilter.orgType;
-      if (!matchesOrg) return false;
+      if (!_filters.matches(item)) return false;
       if (q.isEmpty) return true;
       return item.title.toLowerCase().contains(q) ||
           item.organization.toLowerCase().contains(q) ||
@@ -49,28 +55,36 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
     }).toList(growable: false);
   }
 
+  void _resetAll() {
+    _searchController.clear();
+    setState(() {
+      _query = '';
+      _filters = const InternshipFilters();
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final appState = AppStateScope.of(context);
-    final filtered = _filterInternships(appState.internships);
+    final allInternships = appState.internships;
+    final filtered = _filterInternships(allInternships);
+    final availableSkills = allInternships
+        .expand((i) => i.skills)
+        .toSet()
+        .toList()
+      ..sort();
+    final availableLocations = allInternships
+        .map((i) => i.location)
+        .toSet()
+        .toList()
+      ..sort();
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
+    final isDesktop = MediaQuery.sizeOf(context).width >= 1024;
 
-    return Column(
+    final resultsSection = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _HeroSection(
-          controller: _searchController,
-          query: _query,
-          selectedFilter: _selectedFilter,
-          onQueryChanged: (value) => setState(() => _query = value),
-          onClearQuery: () {
-            _searchController.clear();
-            setState(() => _query = '');
-          },
-          onFilterSelected: (filter) => setState(() => _selectedFilter = filter),
-        ),
-        const SizedBox(height: 24),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
@@ -78,20 +92,35 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
               '${filtered.length} ${filtered.length == 1 ? 'internship' : 'internships'} found',
               style: textTheme.titleMedium,
             ),
-            if (_query.isNotEmpty || _selectedFilter != _OrgFilter.all)
-              TextButton(
-                onPressed: () {
-                  _searchController.clear();
-                  setState(() {
-                    _query = '';
-                    _selectedFilter = _OrgFilter.all;
-                  });
-                },
-                child: Text(
-                  'Clear filters',
-                  style: TextStyle(color: colorScheme.secondary),
-                ),
-              ),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (!isDesktop)
+                  OutlinedButton.icon(
+                    onPressed: () => _openMobileFilterDrawer(
+                      context,
+                      availableSkills,
+                      availableLocations,
+                    ),
+                    icon: const Icon(Icons.tune_rounded, size: 17),
+                    label: Text(
+                      _filters.activeCount > 0
+                          ? 'Filters (${_filters.activeCount})'
+                          : 'Filters',
+                    ),
+                  ),
+                if (_query.isNotEmpty || _filters.hasActiveFilters) ...[
+                  const SizedBox(width: 8),
+                  TextButton(
+                    onPressed: _resetAll,
+                    child: Text(
+                      'Clear filters',
+                      style: TextStyle(color: colorScheme.secondary),
+                    ),
+                  ),
+                ],
+              ],
+            ),
           ],
         ),
         const SizedBox(height: 12),
@@ -118,19 +147,13 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                   Text('No internships match your search', style: textTheme.titleLarge),
                   const SizedBox(height: 6),
                   Text(
-                    'Try adjusting your keyword or switching the organization type filter.',
+                    'Try adjusting your keyword or switching the filters.',
                     style: textTheme.bodyMedium,
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 18),
                   OutlinedButton.icon(
-                    onPressed: () {
-                      _searchController.clear();
-                      setState(() {
-                        _query = '';
-                        _selectedFilter = _OrgFilter.all;
-                      });
-                    },
+                    onPressed: _resetAll,
                     icon: const Icon(Icons.refresh_rounded, size: 18),
                     label: const Text('Reset search & filters'),
                   ),
@@ -143,7 +166,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
             builder: (context, constraints) {
               const spacing = 16.0;
               final width = constraints.maxWidth;
-              final columns = width >= 1024 ? 3 : (width >= 680 ? 2 : 1);
+              final columns = width >= 920 ? 3 : (width >= 600 ? 2 : 1);
               final cardWidth = (width - spacing * (columns - 1)) / columns;
 
               return Wrap(
@@ -178,6 +201,91 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
             },
           ),
       ],
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _HeroSection(
+          controller: _searchController,
+          query: _query,
+          selectedFilter: _selectedFilter,
+          onQueryChanged: (value) => setState(() => _query = value),
+          onClearQuery: () {
+            _searchController.clear();
+            setState(() => _query = '');
+          },
+          onFilterSelected: (filter) => setState(() {
+            _filters = filter.orgType == null
+                ? _filters.copyWith(clearOrgType: true)
+                : _filters.copyWith(orgType: filter.orgType);
+          }),
+        ),
+        const SizedBox(height: 24),
+        if (isDesktop)
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(
+                width: 280,
+                child: InternshipFilterPanel(
+                  filters: _filters,
+                  availableSkills: availableSkills,
+                  availableLocations: availableLocations,
+                  onChanged: (next) => setState(() => _filters = next),
+                  onReset: _resetAll,
+                ),
+              ),
+              const SizedBox(width: 20),
+              Expanded(child: resultsSection),
+            ],
+          )
+        else
+          resultsSection,
+      ],
+    );
+  }
+
+  void _openMobileFilterDrawer(
+    BuildContext context,
+    List<String> availableSkills,
+    List<String> availableLocations,
+  ) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (sheetContext) {
+        return DraggableScrollableSheet(
+          expand: false,
+          initialChildSize: 0.78,
+          minChildSize: 0.45,
+          maxChildSize: 0.92,
+          builder: (_, scrollController) {
+            return StatefulBuilder(
+              builder: (ctx, setSheetState) {
+                return SingleChildScrollView(
+                  controller: scrollController,
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                  child: InternshipFilterPanel(
+                    filters: _filters,
+                    availableSkills: availableSkills,
+                    availableLocations: availableLocations,
+                    onChanged: (next) {
+                      setState(() => _filters = next);
+                      setSheetState(() {});
+                    },
+                    onReset: () {
+                      _resetAll();
+                      setSheetState(() {});
+                    },
+                  ),
+                );
+              },
+            );
+          },
+        );
+      },
     );
   }
 
