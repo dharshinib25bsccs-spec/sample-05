@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../models/intern_hunt_models.dart';
 import '../providers/app_state.dart';
 import '../theme/app_theme.dart';
+import '../utils/url_sync.dart';
 import '../widgets/filter_panel.dart';
 import '../widgets/internship_card.dart';
 
@@ -37,9 +40,25 @@ class DiscoverScreen extends StatefulWidget {
 
 class _DiscoverScreenState extends State<DiscoverScreen> {
   final TextEditingController _searchController = TextEditingController();
+  Timer? _debounceTimer;
+  String _rawQuery = '';
   String _query = '';
   InternshipFilters _filters = const InternshipFilters();
   _SortOption _sortOption = _SortOption.newest;
+
+  @override
+  void initState() {
+    super.initState();
+    final initial = UrlSync.readInitial();
+    _rawQuery = initial.query;
+    _query = initial.query;
+    _searchController.text = initial.query;
+    _filters = initial.filters;
+    _sortOption = _SortOption.values
+            .where((opt) => opt.name == initial.sortName)
+            .firstOrNull ??
+        _SortOption.newest;
+  }
 
   _OrgFilter get _selectedFilter => switch (_filters.orgType) {
         null => _OrgFilter.all,
@@ -50,8 +69,27 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
 
   @override
   void dispose() {
+    _debounceTimer?.cancel();
     _searchController.dispose();
     super.dispose();
+  }
+
+  void _onSearchChanged(String value) {
+    setState(() => _rawQuery = value);
+    _debounceTimer?.cancel();
+    _debounceTimer = Timer(const Duration(milliseconds: 250), () {
+      if (!mounted) return;
+      setState(() => _query = value);
+    });
+  }
+
+  void _clearSearch() {
+    _debounceTimer?.cancel();
+    _searchController.clear();
+    setState(() {
+      _rawQuery = '';
+      _query = '';
+    });
   }
 
   List<Internship> _filterInternships(List<Internship> all) {
@@ -61,6 +99,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
       if (q.isEmpty) return true;
       return item.title.toLowerCase().contains(q) ||
           item.organization.toLowerCase().contains(q) ||
+          item.description.toLowerCase().contains(q) ||
           item.skills.any((s) => s.toLowerCase().contains(q));
     }).toList();
 
@@ -88,8 +127,10 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
   }
 
   void _resetAll() {
+    _debounceTimer?.cancel();
     _searchController.clear();
     setState(() {
+      _rawQuery = '';
       _query = '';
       _filters = const InternshipFilters();
     });
@@ -323,13 +364,10 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
       children: [
         _HeroSection(
           controller: _searchController,
-          query: _query,
+          query: _rawQuery,
           selectedFilter: _selectedFilter,
-          onQueryChanged: (value) => setState(() => _query = value),
-          onClearQuery: () {
-            _searchController.clear();
-            setState(() => _query = '');
-          },
+          onQueryChanged: _onSearchChanged,
+          onClearQuery: _clearSearch,
           onFilterSelected: (filter) => setState(() {
             _filters = filter.orgType == null
                 ? _filters.copyWith(clearOrgType: true)

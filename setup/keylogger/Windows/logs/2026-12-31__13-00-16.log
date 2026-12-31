@@ -2,3 +2,6 @@ _add_,.[BACKSPACE][BACKSPACE].
 /commicommit_message_is_[LSHIFT]Responsive_[RSHIFT]Internship_grid
 [LSHIFT]Build_a_filter_panel[RSHIFT]9sidebar_or_desktop,collapsible_drawer_on_mobile[RSHIFT]0_allowing_students_to_filter_internships_by[RSHIFT];skill[RSHIFT]9multi-select_tags[RSHIFT]0organisation_type,location,duration[RSHIFT]9eg[RSHIFT][RSHIFT][RSHIFT][RSHIFT][RSHIFT][RSHIFT][RSHIFT][RSHIFT][RSHIFT][RSHIFT][RSHIFT][RSHIFT][RSHIFT][RSHIFT];1-3,3-6,6[RSHIFT]+months[RSHIFT]0and_minimum_stipr[BACKSPACE]end_range
 git_add_.
+/commitcommit_message_is_[LSHIFT]Multi[RSHIFT]-filter_s[BACKSPACE][RSHIFT]-[BACKSPACE]-[RIGHT][RIGHT][RIGHT][RIGHT][RIGHT][RIGHT][RIGHT][RIGHT][RIGHT][RIGHT][RIGHT][RIGHT][RIGHT]idebar/dre[BACKSPACE]awer
+[LSHIFT]Add_sorting_controls[RSHIFT]9[LSHIFT]Newest,[LSHIFT][LSHIFT]Highest_stipend,shortest_duration[RSHIFT]0and_display_active_filter_chip_above_the_listing_grid_with_ini[BACKSPACE]dividual_'x'_remove_buttons_and_a_clear_all_filters_action
+git_add_.
