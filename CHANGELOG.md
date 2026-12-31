@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [0de8c94] - 2026-12-31 13:26:33 IST
+
+- **Progression**: `3a1d6db` --> `7200d58` --> `0de8c94`
+- **Old Commit Hash**: `3a1d6db`
+- **New Commit Hash**: `0de8c94`
+- **Timestamp (IST)**: `2026-12-31 13:26:33 IST`
+- **Commit Message**: `Internship detail view/routine`
+
+### Progression Summary
+Added `Source-Code/lib/screens/internship_detail_screen.dart` implementing a dedicated detail page for individual internships.
+Displayed the full role description, responsibilities, required vs. nice-to-have skills, perks & benefits, application deadline, and organization overview with verified review ratings.
+Included persistent bookmark toggle and One-Tap Apply actions synced with `AppStateScope`.
+Updated `Source-Code/lib/screens/discover_screen.dart` so Quick View navigates to `InternshipDetailScreen` and tracked the updated keylogger log.
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__13-00-16.log` gained 3 new lines from this session window.
+The commit changes match the user's request for a dedicated internship detail view with full description, responsibilities, skills split, perks, deadline, and organization overview.
+The commit builder was invoked with commit message `Internship detail view/routine`.
+No unrelated edits were included in this commit.
+
+---
+
 ## [3a1d6db] - 2026-12-31 13:21:09 IST
 
 - **Progression**: `2b87fcb` --> `7796681` --> `3a1d6db`
