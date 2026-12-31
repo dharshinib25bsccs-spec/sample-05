@@ -1,0 +1,420 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../models/intern_hunt_models.dart';
+import '../providers/app_state.dart';
+import '../theme/app_theme.dart';
+
+enum _OrgFilter {
+  all('All', null),
+  companies('Companies', OrganizationType.company),
+  startups('Startups', OrganizationType.startup),
+  ngos('NGOs', OrganizationType.ngo);
+
+  const _OrgFilter(this.label, this.orgType);
+  final String label;
+  final OrganizationType? orgType;
+}
+
+/// Discover page with hero section, keyword search bar, organization type
+/// quick filter chips, and live-filtered verified internship listings.
+class DiscoverScreen extends StatefulWidget {
+  const DiscoverScreen({super.key});
+
+  @override
+  State<DiscoverScreen> createState() => _DiscoverScreenState();
+}
+
+class _DiscoverScreenState extends State<DiscoverScreen> {
+  final TextEditingController _searchController = TextEditingController();
+  String _query = '';
+  _OrgFilter _selectedFilter = _OrgFilter.all;
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  List<Internship> _filterInternships(List<Internship> all) {
+    final q = _query.trim().toLowerCase();
+    return all.where((item) {
+      final matchesOrg = _selectedFilter.orgType == null ||
+          item.orgType == _selectedFilter.orgType;
+      if (!matchesOrg) return false;
+      if (q.isEmpty) return true;
+      return item.title.toLowerCase().contains(q) ||
+          item.organization.toLowerCase().contains(q) ||
+          item.skills.any((s) => s.toLowerCase().contains(q));
+    }).toList(growable: false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final appState = AppStateScope.of(context);
+    final filtered = _filterInternships(appState.internships);
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _HeroSection(
+          controller: _searchController,
+          query: _query,
+          selectedFilter: _selectedFilter,
+          onQueryChanged: (value) => setState(() => _query = value),
+          onClearQuery: () {
+            _searchController.clear();
+            setState(() => _query = '');
+          },
+          onFilterSelected: (filter) => setState(() => _selectedFilter = filter),
+        ),
+        const SizedBox(height: 24),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              '${filtered.length} ${filtered.length == 1 ? 'internship' : 'internships'} found',
+              style: textTheme.titleMedium,
+            ),
+            if (_query.isNotEmpty || _selectedFilter != _OrgFilter.all)
+              TextButton(
+                onPressed: () {
+                  _searchController.clear();
+                  setState(() {
+                    _query = '';
+                    _selectedFilter = _OrgFilter.all;
+                  });
+                },
+                child: Text(
+                  'Clear filters',
+                  style: TextStyle(color: colorScheme.secondary),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        if (filtered.isEmpty)
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(32),
+              child: Column(
+                children: [
+                  Icon(Icons.search_off_rounded, size: 40, color: colorScheme.onSurfaceVariant),
+                  const SizedBox(height: 10),
+                  Text('No internships match your search', style: textTheme.titleMedium),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Try a different role, company, skill, or organization filter.',
+                    style: textTheme.bodyMedium,
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+              ),
+            ),
+          )
+        else
+          ...filtered.map(
+            (internship) => Padding(
+              padding: const EdgeInsets.only(bottom: 14),
+              child: _InternshipCard(
+                internship: internship,
+                isSaved: appState.isSaved(internship.id),
+                hasApplied: appState.hasApplied(internship.id),
+                onToggleSaved: () => appState.toggleSaved(internship.id),
+                onApply: () {
+                  appState.submitOneTapApplication(internship.id);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text('Applied to ${internship.title} at ${internship.organization}'),
+                      behavior: SnackBarBehavior.floating,
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _HeroSection extends StatelessWidget {
+  const _HeroSection({
+    required this.controller,
+    required this.query,
+    required this.selectedFilter,
+    required this.onQueryChanged,
+    required this.onClearQuery,
+    required this.onFilterSelected,
+  });
+
+  final TextEditingController controller;
+  final String query;
+  final _OrgFilter selectedFilter;
+  final ValueChanged<String> onQueryChanged;
+  final VoidCallback onClearQuery;
+  final ValueChanged<_OrgFilter> onFilterSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final isWide = MediaQuery.sizeOf(context).width >= 768;
+
+    return Container(
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [AppTheme.primaryNavy, AppTheme.primarySlate],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+      ),
+      padding: EdgeInsets.symmetric(
+        horizontal: isWide ? 40 : 20,
+        vertical: isWide ? 38 : 26,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              color: AppTheme.accentTeal.withValues(alpha: 0.22),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: AppTheme.accentTealLight.withValues(alpha: 0.45),
+              ),
+            ),
+            child: const Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.verified_rounded, size: 15, color: AppTheme.accentTealLight),
+                SizedBox(width: 6),
+                Text(
+                  'Verified Career-Specific Opportunities',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: AppTheme.accentTealLight,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            'Discover internships built for your career path',
+            style: TextStyle(
+              fontSize: isWide ? 34 : 26,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.6,
+              height: 1.18,
+              color: Colors.white,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            'Explore verified roles across top companies, fast-growing startups, and impact-driven NGOs — and apply in one tap.',
+            style: TextStyle(
+              fontSize: isWide ? 16 : 14,
+              height: 1.45,
+              color: const Color(0xFFCBD5E1),
+            ),
+          ),
+          const SizedBox(height: 22),
+          TextField(
+            controller: controller,
+            onChanged: onQueryChanged,
+            style: const TextStyle(color: Color(0xFF0F172A), fontSize: 15),
+            decoration: InputDecoration(
+              hintText: 'Search by role, company, or skill...',
+              hintStyle: const TextStyle(color: Color(0xFF64748B)),
+              prefixIcon: const Icon(Icons.search_rounded, color: AppTheme.accentTeal),
+              suffixIcon: query.isNotEmpty
+                  ? IconButton(
+                      icon: const Icon(Icons.close_rounded, color: Color(0xFF64748B)),
+                      tooltip: 'Clear search',
+                      onPressed: onClearQuery,
+                    )
+                  : null,
+              filled: true,
+              fillColor: Colors.white,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: BorderSide.none,
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: BorderSide.none,
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: const BorderSide(color: AppTheme.accentTealLight, width: 2),
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: _OrgFilter.values.map((filter) {
+              final isSelected = filter == selectedFilter;
+              return ChoiceChip(
+                label: Text(filter.label),
+                selected: isSelected,
+                onSelected: (_) => onFilterSelected(filter),
+                showCheckmark: false,
+                selectedColor: AppTheme.accentTeal,
+                backgroundColor: Colors.white.withValues(alpha: 0.1),
+                labelStyle: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: isSelected ? Colors.white : const Color(0xFFE2E8F0),
+                ),
+                side: BorderSide(
+                  color: isSelected
+                      ? AppTheme.accentTealLight
+                      : Colors.white.withValues(alpha: 0.2),
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20),
+                ),
+              );
+            }).toList(),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _InternshipCard extends StatelessWidget {
+  const _InternshipCard({
+    required this.internship,
+    required this.isSaved,
+    required this.hasApplied,
+    required this.onToggleSaved,
+    required this.onApply,
+  });
+
+  final Internship internship;
+  final bool isSaved;
+  final bool hasApplied;
+  final VoidCallback onToggleSaved;
+  final VoidCallback onApply;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 6,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(internship.title, style: textTheme.titleLarge),
+                          if (internship.isVerified)
+                            const Icon(
+                              Icons.verified_rounded,
+                              size: 18,
+                              color: AppTheme.accentEmerald,
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        '${internship.organization} · ${internship.orgType.label}',
+                        style: textTheme.bodyMedium,
+                      ),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  onPressed: onToggleSaved,
+                  tooltip: isSaved ? 'Remove bookmark' : 'Save internship',
+                  icon: Icon(
+                    isSaved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+                    color: isSaved ? colorScheme.secondary : colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Text(internship.description, style: textTheme.bodyLarge),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 12,
+              runSpacing: 6,
+              children: [
+                _MetaItem(icon: Icons.location_on_outlined, label: '${internship.location} (${internship.workMode.label})'),
+                _MetaItem(icon: Icons.schedule_outlined, label: internship.duration),
+                _MetaItem(icon: Icons.payments_outlined, label: internship.stipend),
+                _MetaItem(icon: Icons.event_outlined, label: 'Deadline ${internship.deadline}'),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: internship.skills
+                  .map(
+                    (skill) => Chip(
+                      label: Text(skill),
+                      visualDensity: VisualDensity.compact,
+                    ),
+                  )
+                  .toList(),
+            ),
+            const SizedBox(height: 16),
+            Align(
+              alignment: Alignment.centerRight,
+              child: FilledButton.icon(
+                onPressed: hasApplied ? null : onApply,
+                icon: Icon(hasApplied ? Icons.check_circle_outline : Icons.bolt_rounded, size: 18),
+                label: Text(hasApplied ? 'Applied' : 'One-Tap Apply'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _MetaItem extends StatelessWidget {
+  const _MetaItem({required this.icon, required this.label});
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 15, color: colorScheme.onSurfaceVariant),
+        const SizedBox(width: 4),
+        Text(
+          label,
+          style: TextStyle(fontSize: 13, color: colorScheme.onSurfaceVariant),
+        ),
+      ],
+    );
+  }
+}
